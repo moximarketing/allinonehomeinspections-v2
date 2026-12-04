@@ -21,7 +21,7 @@ export const teamGroups = [
       { name: "Angela Williams", role: "Owner / Founder", license: "", image: "Angela-2.webp" },
       // FLAG: Texas titles below ("...of Super Inspector") — almost certainly clone artifacts.
       // Robert Dillin removed 2026-12-04 — no longer with Super Family Brands.
-      { name: "Leah Ann Dillin", role: "Vice President of Operations", license: "", image: "Leah-Ann-2.webp" },
+      // Vice President of Operations removed 2026-12-04 — no longer with Super Family Brands.
       { name: "Delta Napolitano", role: "Marketing and Education Director", license: "", image: "delta-2.webp" },
     ],
   },
