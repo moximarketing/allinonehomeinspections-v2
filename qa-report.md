@@ -445,3 +445,10 @@ exact 1440×900 / 1280×800 / 390×844 (mobile, DPR 2). Artifacts: `~/moxi-inbox
 - /utilities had no inbound links from the nav or footer. Joel asked for the same link change as Super Inspector (nav dropdown + mobile menu + footer services list), but AIO has a flat nav with no dropdowns and no footer services list. **Joel's decision: footer Quick Links only.** The header and mobile menu are untouched.
 - `src/components/layout/footer.tsx`: QUICK_LINKS gets "Home Utilities Setup" → /utilities/ at the end. Nothing else changed.
 - The /utilities page has no energy-audit content (checked live 2026-11-13), so no content change.
+
+## 2026-12-22: Readable labels in lead emails (branch `fix/form-email-labels`)
+
+- Lead emails printed raw field keys ("field_7e539c7", "sqftscheduling"). All four live forms (/utilities, homepage scheduler, /contact-us, /careers) now use their own on-page labels: `src/lib/form-labels.ts`.
+- /utilities is keyed by Elementor form id `1e9e6424`, sent as `form_el_id` and stripped in handleLead() before Sheets and email. Its ids differ in meaning from Super Inspector's (c58d5de = City here).
+- Recipients, BCC, subject and Sheets rows unchanged. The label column now wraps so long careers questions fit.
+- Check: `scripts/check-form-emails.mts` (sends nothing).
