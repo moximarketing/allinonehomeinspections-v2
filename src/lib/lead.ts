@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { FORM_EL_ID_KEY, labelsFor } from "./form-labels";
 import { appendRow, contactRow, scheduleRow, sheetsConfigured } from "./sheets";
 
 /**
@@ -46,12 +47,12 @@ function esc(v: unknown): string {
 }
 
 /** Live email body is [all-fields] — render every submitted field as label: value rows. */
-function allFieldsHtml(payload: Record<string, unknown>): string {
+function allFieldsHtml(payload: Record<string, unknown>, labels: Record<string, string>): string {
   const rows = Object.entries(payload)
     .filter(([k]) => k !== "honeypot")
     .map(
       ([k, v]) =>
-        `<tr><td style="padding:6px 12px 6px 0;font-weight:600;vertical-align:top;white-space:nowrap">${esc(k)}</td><td style="padding:6px 0">${esc(Array.isArray(v) ? v.join(", ") : v)}</td></tr>`
+        `<tr><td style="padding:6px 12px 6px 0;font-weight:600;vertical-align:top;min-width:120px;max-width:260px">${esc(labels[k] ?? k)}</td><td style="padding:6px 0">${esc(Array.isArray(v) ? v.join(", ") : v)}</td></tr>`
     )
     .join("");
   return `<table style="font-family:sans-serif;font-size:14px;border-collapse:collapse">${rows}</table>`;
@@ -60,7 +61,8 @@ function allFieldsHtml(payload: Record<string, unknown>): string {
 export async function sendLeadEmail(
   formName: string,
   payload: Record<string, unknown>,
-  attachments: LeadAttachment[] = []
+  attachments: LeadAttachment[] = [],
+  labels: Record<string, string> = {}
 ): Promise<string> {
   if (!resendConfigured()) return "skipped";
   const to = RECIPIENTS[formName] ?? RECIPIENTS.contact;
@@ -78,7 +80,7 @@ export async function sendLeadEmail(
       ...(bcc ? { bcc: [bcc] } : {}),
       reply_to: typeof payload.email === "string" && payload.email ? payload.email : undefined,
       subject: SUBJECT,
-      html: allFieldsHtml(payload),
+      html: allFieldsHtml(payload, labels),
       ...(attachments.length ? { attachments } : {}),
     }),
   });
@@ -133,7 +135,7 @@ export async function handleLead(req: Request, formName: string) {
   if (typeof payload.honeypot === "string" && payload.honeypot.trim() !== "") {
     return NextResponse.json({ ok: true, mode: "dropped" });
   }
-  const { honeypot: _honeypot, ...rest } = payload;
+  const { honeypot: _honeypot, [FORM_EL_ID_KEY]: formElId, ...rest } = payload;
   void _honeypot;
 
   // Careers detection: the generic /api/contact route serves multiple forms
@@ -166,7 +168,7 @@ export async function handleLead(req: Request, formName: string) {
   let emailMode = "skipped";
   if (resendConfigured()) {
     try {
-      emailMode = await sendLeadEmail(effective, rest, attachments);
+      emailMode = await sendLeadEmail(effective, rest, attachments, labelsFor(effective, formElId));
     } catch (err) {
       console.error(`[lead:${effective}] Resend send FAILED:`, err);
       emailMode = "failed";

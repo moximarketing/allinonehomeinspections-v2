@@ -7,6 +7,7 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState } from "react";
+import { FORM_EL_ID_KEY } from "@/lib/form-labels";
 import { EkitIcon } from "@/components/ui/ekit-icons";
 
 const FIELD =
@@ -37,13 +38,14 @@ export function StubForm({ el }: { el: { id: string; settings: any } }) {
         // multipart so the resume/CV file reaches the API (careers form)
         const fd = new FormData(e.currentTarget);
         fd.append("form", s.form_name || el.id);
+        fd.append(FORM_EL_ID_KEY, el.id);
         await fetch("/api/contact", { method: "POST", body: fd });
       } else {
         const data = Object.fromEntries(new FormData(e.currentTarget).entries());
         await fetch("/api/contact", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ form: s.form_name || el.id, ...data }),
+          body: JSON.stringify({ form: s.form_name || el.id, ...data, [FORM_EL_ID_KEY]: el.id }),
         });
       }
     } catch {
