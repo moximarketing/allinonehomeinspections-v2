@@ -452,3 +452,8 @@ exact 1440×900 / 1280×800 / 390×844 (mobile, DPR 2). Artifacts: `~/moxi-inbox
 - /utilities is keyed by Elementor form id `1e9e6424`, sent as `form_el_id` and stripped in handleLead() before Sheets and email. Its ids differ in meaning from Super Inspector's (c58d5de = City here).
 - Recipients, BCC, subject and Sheets rows unchanged. The label column now wraps so long careers questions fit.
 - Check: `scripts/check-form-emails.mts` (sends nothing).
+
+## 2026-12-22: /utilities SMS consent + email title (branch `fix/utilities-consent-and-title`)
+
+- SMS consent added under the /utilities form button: wording copied from this site's contact form/scheduler (`src/components/site/sms-consent.tsx`). Notice only, no checkbox, nothing stored, as on those forms.
+- The utilities lead email is titled "Utilities Help Request" instead of "New Form" (`withFormTitle` in `src/lib/form-labels.ts`, keyed by form id, email only).

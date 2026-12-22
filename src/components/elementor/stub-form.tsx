@@ -8,6 +8,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState } from "react";
 import { FORM_EL_ID_KEY } from "@/lib/form-labels";
+import { SmsConsent } from "@/components/site/sms-consent";
 import { EkitIcon } from "@/components/ui/ekit-icons";
 
 const FIELD =
@@ -145,6 +146,7 @@ export function StubForm({ el }: { el: { id: string; settings: any } }) {
         {busy ? "Sending…" : s.button_text || "Submit"}
         <EkitIcon name="right-arrow" className="h-4 w-4" />
       </button>
+      {el.id === "1e9e6424" && <SmsConsent className="w-full pb-5" /> /* /utilities */}
     </form>
   );
 }

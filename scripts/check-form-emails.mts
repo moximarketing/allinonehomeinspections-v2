@@ -62,6 +62,11 @@ for (const c of cases) {
   assert.equal(labels.length, keys.length, `${c.name}: row count`);
   labels.forEach((l, i) => assert.ok(l !== keys[i] && !/[_]|[a-f0-9]{7}/.test(l), `${c.name}: raw label ${l}`));
   if (c.labels) assert.deepEqual(labels, c.labels);
+  if (c.id) {
+    // Generic Elementor name "New Form" is retitled in the email only.
+    assert.ok(e.html.includes(">Utilities Help Request<") && !e.html.includes("New Form"), "utilities title");
+    if (before) before[c.name].html = before[c.name].html.replace(">New Form<", ">Utilities Help Request<");
+  }
   if (before) assert.deepEqual(strip(e), strip(before[c.name]), `${c.name}: something other than labels changed`);
   console.log(`${c.name}\n   to before: ${before?.[c.name].to ?? "-"}  bcc ${before?.[c.name].bcc ?? "-"}\n   to now:    ${e.to}  bcc ${e.bcc}\n   labels before: ${before ? labelsOf(before[c.name].html).join(" | ") : "-"}\n   labels now:    ${labels.join(" | ")}`);
 }

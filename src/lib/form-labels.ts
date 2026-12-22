@@ -84,6 +84,14 @@ const ELEMENTOR_FORM_LABELS = new Map<string, Labels>([
   ],
 ]);
 
+/** Email title for a form whose Elementor name is a generic default. Email only; routing and Sheets never read it. */
+const ELEMENTOR_FORM_TITLES = new Map<string, string>([["1e9e6424", "Utilities Help Request"]]);
+
+export function withFormTitle(payload: Record<string, unknown>, formElId: unknown): Record<string, unknown> {
+  const title = typeof formElId === "string" ? ELEMENTOR_FORM_TITLES.get(formElId) : undefined;
+  return title ? { ...payload, form: title } : payload;
+}
+
 export function labelsFor(formName: string, formElId: unknown): Labels {
   const byId = typeof formElId === "string" ? ELEMENTOR_FORM_LABELS.get(formElId) : undefined;
   return byId ?? FORM_LABELS.get(formName) ?? {};

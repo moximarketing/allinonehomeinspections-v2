@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { FORM_EL_ID_KEY, labelsFor } from "./form-labels";
+import { FORM_EL_ID_KEY, labelsFor, withFormTitle } from "./form-labels";
 import { appendRow, contactRow, scheduleRow, sheetsConfigured } from "./sheets";
 
 /**
@@ -168,7 +168,7 @@ export async function handleLead(req: Request, formName: string) {
   let emailMode = "skipped";
   if (resendConfigured()) {
     try {
-      emailMode = await sendLeadEmail(effective, rest, attachments, labelsFor(effective, formElId));
+      emailMode = await sendLeadEmail(effective, withFormTitle(rest, formElId), attachments, labelsFor(effective, formElId));
     } catch (err) {
       console.error(`[lead:${effective}] Resend send FAILED:`, err);
       emailMode = "failed";
